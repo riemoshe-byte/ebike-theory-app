@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    direction: rtl;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+  }
+
+  * {
+    text-align: right;
+  }
+}
+
+@layer utilities {
+  @keyframes blink-glow {
+    0%, 100% {
+      opacity: 1;
+      text-shadow: 0 0 10px currentColor;
+    }
+    50% {
+      opacity: 0.6;
+      text-shadow: 0 0 20px currentColor;
+    }
+  }
+
+  .animate-blink-glow {
+    animation: blink-glow 1.5s ease-in-out infinite;
+  }
+}
