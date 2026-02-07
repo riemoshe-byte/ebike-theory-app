@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בדיקת Anonymous Auth</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            direction: rtl;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+        }
+        .error {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <h1>בדיקת Anonymous Authentication</h1>
+    <p>לחץ על הכפתור כדי לבדוק אם Anonymous Sign-In פועל:</p>
+
+    <button onclick="testAnonymousAuth()">בדוק Anonymous Auth</button>
+    <button onclick="checkCurrentUser()">בדוק משתמש נוכחי</button>
+
+    <div id="result"></div>
+
+    <script>
+        const SUPABASE_URL = 'https://adumpuxerurdmemdycwe.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkdW1wdXhlcnVyZG1lbWR5Y3dlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc1MDcyNjAsImV4cCI6MjA4MzA4MzI2MH0.gNA5KZVUc6DpfZefWCNjxyyIItQIho5VKdy5laD-UeI';
+
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function testAnonymousAuth() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = 'בודק...';
+            resultDiv.className = '';
+
+            try {
+                const { data, error } = await supabase.auth.signInAnonymously();
+
+                if (error) {
+                    resultDiv.className = 'error';
+                    resultDiv.textContent = '❌ שגיאה: ' + error.message + '\n\n';
+
+                    if (error.message.includes('Anonymous sign-ins are disabled')) {
+                        resultDiv.textContent += '⚠️ Anonymous Sign-Ins לא מופעל!\n\n';
+                        resultDiv.textContent += 'צריך להפעיל ב-Supabase Dashboard:\n';
+                        resultDiv.textContent += '1. לך ל: https://supabase.com/dashboard/project/adumpuxerurdmemdycwe\n';
+                        resultDiv.textContent += '2. Authentication → Providers\n';
+                        resultDiv.textContent += '3. הפעל "Enable anonymous sign-ins"';
+                    }
+                } else {
+                    resultDiv.className = 'success';
+                    resultDiv.textContent = '✅ הצלחה! Anonymous Auth פועל!\n\n';
+                    resultDiv.textContent += 'User ID: ' + data.user.id + '\n';
+                    resultDiv.textContent += 'Is Anonymous: ' + data.user.is_anonymous + '\n';
+                    resultDiv.textContent += 'Created At: ' + data.user.created_at;
+                }
+            } catch (err) {
+                resultDiv.className = 'error';
+                resultDiv.textContent = '❌ שגיאה לא צפויה: ' + err.message;
+            }
+        }
+
+        async function checkCurrentUser() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = 'בודק משתמש נוכחי...';
+            resultDiv.className = '';
+
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+
+                if (session) {
+                    resultDiv.className = 'success';
+                    resultDiv.textContent = '✅ יש משתמש מחובר!\n\n';
+                    resultDiv.textContent += 'User ID: ' + session.user.id + '\n';
+                    resultDiv.textContent += 'Is Anonymous: ' + session.user.is_anonymous + '\n';
+                } else {
+                    resultDiv.className = 'error';
+                    resultDiv.textContent = '❌ אין משתמש מחובר';
+                }
+            } catch (err) {
+                resultDiv.className = 'error';
+                resultDiv.textContent = '❌ שגיאה: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
